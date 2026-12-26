@@ -18,19 +18,29 @@ function show(q){
   $('when').dateTime=q.date+'T'+q.time.slice(0,5);
   $('example').hidden=!q.demo;
 }
+function showRandom(){
+  let previous=current?.id;
+  if(!previous){
+    try { previous=sessionStorage.getItem('qi:lastCover') } catch {}
+  }
+  const pool=quotes.length>1?quotes.filter(q=>q.id!==previous):quotes;
+  show(pool[Math.floor(Math.random()*pool.length)]);
+  try { sessionStorage.setItem('qi:lastCover',current.id) } catch {}
+}
 function navigate(){
   const id=location.hash.slice(1);
   const found=quotes.find(q=>q.id===id);
-  if(found || !current) show(found || quotes[0]);
-  if(found) scrollTo(0,0);
+  if(found){
+    show(found);
+    scrollTo(0,0);
+  }else if(!current) showRandom();
 }
 window.addEventListener('hashchange',navigate);
 navigate();
 $('next').innerHTML=quotes.length>1?icon('shuffle')+'再来一句':icon('down')+'翻看语录';
 $('next').onclick=()=>{
   if(quotes.length===1){location.hash='archive';section.scrollIntoView();return}
-  const choices=quotes.filter(q=>q!==current);
-  show(choices[Math.floor(Math.random()*choices.length)]);
+  showRandom();
   if(location.protocol!=='file:') history.replaceState(null,'','#'+current.id);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
     $('lead').animate([{opacity:.25,translate:'0 8px'},{opacity:1,translate:'0'}],{duration:240});
