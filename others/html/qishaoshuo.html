@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#231815">
+<title>戚少说</title>
+<link rel="stylesheet" href="qishaoshuo/site.css">
+<script defer src="qishaoshuo/quotes.js"></script>
+<script defer src="qishaoshuo/site.js"></script>
+</head>
+<body id="top">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15.5 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M10 8 14 4a4.25 4.25 0 0 1 6 6l-4 4m-2 2-4 4a4.25 4.25 0 0 1-6-6l4-4m.5 7 9-9"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="7.6"/><path d="m16 16 5 5"/></symbol>
+<symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m5-6q2-3 4-3h3m-3-3 3 3-3 3"/></symbol>
+<symbol id="sort" viewBox="0 0 24 24"><path d="M3 6h11M3 12h8m-8 6h5m10-12v14m-3-3 3 3 3-3"/></symbol>
+</svg>
+<header class="wrap">
+<a href="#top" aria-label="戚少说，返回封面"><img src="qishaoshuo/qi.png" alt="戚少说。这就是三班，听咱戚少说" width="5682" height="2102"></a>
+<nav><a href="#top" class="active">封面</a><a href="#archive">语录集</a><a href="https://zerablog.top/">返回博客<svg><use href="#arrow"/></svg></a></nav>
+</header>
+<main>
+<section class="cover" aria-label="封面语录">
+<div class="back"></div>
+<div class="art" aria-hidden="true">
+  <img src="qishaoshuo/mic.png" width="1024" height="1536" alt="" fetchpriority="high">
+  <svg class="stars" viewBox="0 0 500 650" fill="white">
+    <path d="M386 32q2 42 36 45-34 2-36 45-2-43-36-45 34-3 36-45M423 18q1 23 18 24-17 2-18 24-1-22-18-24 17-1 18-24M47 352q2 38 32 40-30 2-32 40-3-38-32-40 29-2 32-40"/>
+  </svg>
+  <div class="signature">Qi Says.<svg viewBox="0 0 290 44"><path d="M3 32Q98 2 279 8C230 8 79 26 50 39Q96 21 229 12" fill="none" stroke="currentColor" stroke-width="3"/></svg></div>
+</div>
+<div class="wrap inner">
+<div class="content">
+  <div class="stamp"><svg viewBox="0 0 76 50" aria-hidden="true"><path fill="currentColor" d="M0 50C1 23 10 6 33 0l2 6Q20 13 20 24h13L29 50zm39 0C40 23 49 6 72 0l2 6Q59 13 59 24h13L68 50z"/></svg><time id="when"></time><span id="example" hidden>占位</span></div>
+  <h1 id="lead" aria-live="polite"></h1>
+  <div class="actions">
+    <button class="primary" id="next"></button>
+    <button data-action="copy" title="复制原话" aria-label="复制原话"><svg><use href="#copy"/></svg></button>
+    <button data-action="link" title="复制分享链接" aria-label="复制分享链接"><svg><use href="#link"/></svg></button>
+  </div>
+</div>
+</div>
+</section>
+<section id="archive" class="wrap">
+<div class="head">
+<h2>语录集<sup id="count"></sup></h2>
+<div class="filters">
+<label><svg><use href="#search"/></svg><input type="search" placeholder="搜索语录" aria-label="搜索语录或日期" id="query"></label>
+<button id="order"></button>
+</div>
+</div>
+<div id="items"></div>
+<p id="empty" hidden>没找到这句。<button id="clear">清除搜索</button></p>
+</section>
+</main>
+<footer class="wrap"><span>戚少说</span><a href="#top">回到顶部 <svg><use href="#down"/></svg></a></footer>
+<dialog id="manual"><p>请手动复制</p><textarea readonly></textarea><form method="dialog"><button>关闭</button></form></dialog>
+<div role="status" id="toast"></div>
+</body>
+</html>
