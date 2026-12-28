@@ -44,16 +44,37 @@
   margin: 0;
 }
 
-/* 行内公式：只限制最大宽度，【绝对不能】加 overflow。
-   ⚠️ 踩过的坑（2026-10-08）：行内块元素一旦 overflow 不是 visible，
-   CSS 规定它的基线就变成「底边距边缘」而不是文字基线 ——
-   结果公式会整体上浮，看起来像上标，和正文完全对不齐。
-   宽公式的横向溢出交给外层处理（表格有 .table-wrap 滚动容器，
-   正文里极少出现超宽的行内公式）。 */
-.markdown-body mjx-container:not([display="true"]),
-.page-content mjx-container:not([display="true"]) {
+/* JBM Math 的深度由 TeX 提供。溢出时仅公式自身滚动。 */
+.jbm-inline, .jbm-block {
   max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  line-height: 0;
 }
+.jbm-inline {
+  display: inline-block;
+  vertical-align: calc(-1 * var(--depth));
+  margin-inline: -0.1em;
+}
+.jbm-block {
+  --paper: var(--board-bg-color, white);
+  scrollbar-width: thin;
+  background:
+    linear-gradient(to right, var(--paper) 35%, transparent) left center / 22px 100% local,
+    linear-gradient(to left, var(--paper) 35%, transparent) right center / 22px 100% local,
+    linear-gradient(to right, #80889950, transparent) left center / 9px 100% scroll,
+    linear-gradient(to left, #80889950, transparent) right center / 9px 100% scroll;
+  background-repeat: no-repeat;
+  display: block;
+  margin: .8em 0;
+}
+.jbm-inline > svg, .jbm-block > svg {
+  display: block;
+  max-width: none;
+  margin: 0 auto;
+}
+
+.jbm-block + br { display: none; }
 
 /* 兜底：图片、代码块、长链接都不许超出容器 */
 .markdown-body img,
@@ -132,12 +153,6 @@
 /* ==========================================================================
    3) 小细节
    ========================================================================== */
-
-/* 公式单独成段时，给一点上下留白，别和正文贴太紧 */
-.markdown-body mjx-container[display="true"],
-.page-content mjx-container[display="true"] {
-  margin: 0.8em 0;
-}
 
 /* 目录条目 hover 时给个提示色（原本只有「当前项」才变色，其他项 hover 没反应）
    ⚠️ Fluid 的目录是 tocbot 运行时生成的，类名是 .tocbot-link（不是 .toc-link），
@@ -459,12 +474,6 @@
    等宽必须排第一，中文只负责「西文等宽字体没有的那些方块字」。
    汉字本身就是全角方块，用它做回退不会破坏代码对齐。
 
-   【公式】
-   本站公式是构建时 MathJax 渲染成内嵌 SVG 的，字形是 <path>，
-   而且 MathJax 自己给容器写了 font-family: initial。
-   本节完全不动公式，末尾 7.5 只是加一条防御性声明。
-   实测见报告（/2024/09/15/P5824/ 截图对比）。
-
    【改字体以后怎么重新生成】
      cd E:\Coding\Blog\site
      $env:NODE_OPTIONS = '--use-system-ca'
@@ -682,18 +691,4 @@ tt,
 .markdown-body :not(pre) > code,
 .page-content :not(pre) > code {
   font-family: var(--font-family-monospace);
-}
-
-
-/* --------------------------------------------------------------------------
-   7.5 公式保护
-   --------------------------------------------------------------------------
-   本站公式在【构建时】就被 MathJax 渲染成内嵌 SVG，字形是 <path>，
-   跟 CSS 字体链没有任何关系；MathJax 自己也在容器上写了 font-family: initial。
-   这里再声明一次完全相同的规则，纯粹是加一道保险：
-   万一以后有人给 mjx-container 设字体，也不会影响公式字形。
-   -------------------------------------------------------------------------- */
-
-mjx-container[jax="SVG"] {
-  font-family: initial;
 }
