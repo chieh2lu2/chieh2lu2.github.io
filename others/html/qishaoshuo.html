@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#231815">
 <title>戚少说</title>
-<link rel="stylesheet" href="qishaoshuo/site.css">
+<link rel="stylesheet" href="qishaoshuo/site.css?v=3">
 <script defer src="qishaoshuo/quotes.js"></script>
-<script defer src="qishaoshuo/site.js?v=2"></script>
+<script defer src="qishaoshuo/site.js?v=3"></script>
 </head>
 <body id="top">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -21,7 +21,7 @@
 </svg>
 <header class="wrap">
 <a href="#top" aria-label="戚少说，返回封面"><img src="qishaoshuo/qi.png" alt="戚少说。这就是三班，听咱戚少说" width="5682" height="2102"></a>
-<nav><a href="#top" class="active">封面</a><a href="#archive">语录集</a><a href="https://zerablog.top/">返回博客<svg><use href="#arrow"/></svg></a></nav>
+<nav><a href="#top" class="active">封面</a><a href="#archive">语录集</a><button id="contribute" aria-haspopup="dialog">投稿</button><a href="https://zerablog.top/">返回博客<svg><use href="#arrow"/></svg></a></nav>
 </header>
 <main>
 <section class="cover" aria-label="封面语录">
@@ -53,11 +53,28 @@
 <button id="order"></button>
 </div>
 </div>
+<p id="offline" hidden>朋友投稿暂时加载失败，先看原有语录。<button id="retry">重新加载</button></p>
 <div id="items"></div>
 <p id="empty" hidden>没找到这句。<button id="clear">清除搜索</button></p>
 </section>
 </main>
 <footer class="wrap"><span>戚少说</span><a href="#top">回到顶部 <svg><use href="#down"/></svg></a></footer>
+<dialog id="inbox" aria-labelledby="invite">
+  <button id="dismiss" aria-label="关闭投稿">×</button>
+  <h2 id="invite">戚少又说啥了？</h2>
+  <form id="pitch">
+    <p>只摘原话，别带上群友的隐私。审核通过后，原话和发言时间会公开。</p>
+    <label for="words">戚少原话 <span id="meter">0 / 600</span></label>
+    <textarea id="words" required maxlength="600" placeholder="一字不落，记在这里。" autofocus></textarea>
+    <div class="timing">
+      <label>发言日期<input id="day" type="date" required></label>
+      <label>时间（北京）<input id="clock" type="time" required></label>
+    </div>
+    <p id="problem" role="alert"></p>
+    <button class="send" id="send">提交审核 <svg><use href="#arrow"/></svg></button>
+  </form>
+  <div id="received" hidden><p>已送到站长的投稿箱。审核通过后，就能在语录集里看到这句了。</p><button id="again" class="send">再投一句</button></div>
+</dialog>
 <dialog id="manual"><p>请手动复制</p><textarea readonly></textarea><form method="dialog"><button>关闭</button></form></dialog>
 <div role="status" id="toast"></div>
 </body>

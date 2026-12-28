@@ -1,6 +1,11 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const quotes = window.QI_QUOTES;
+const baseQuotes = window.QI_QUOTES;
+let quotes = baseQuotes.slice();
+const api='https://qisays.zerablog.top';
+const online=location.origin==='https://zerablog.top';
+const key=q=>q.date+q.time;
+const newest=()=>quotes.reduce((a,b)=>key(a)>=key(b)?a:b);
 const icon = name => '<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
 let current, ascending=false, notice;
 const shortDate = q => q.date.replaceAll('-', '.');
@@ -19,13 +24,8 @@ function show(q){
   $('example').hidden=!q.demo;
 }
 function showRandom(){
-  let previous=current?.id;
-  if(!previous){
-    try { previous=sessionStorage.getItem('qi:lastCover') } catch {}
-  }
-  const pool=quotes.length>1?quotes.filter(q=>q.id!==previous):quotes;
+  const pool=quotes.filter(q=>q!==current);
   show(pool[Math.floor(Math.random()*pool.length)]);
-  try { sessionStorage.setItem('qi:lastCover',current.id) } catch {}
 }
 function navigate(){
   const id=location.hash.slice(1);
@@ -33,7 +33,7 @@ function navigate(){
   if(found){
     show(found);
     scrollTo(0,0);
-  }else if(!current) showRandom();
+  }else if(!current||id!=='archive') show(newest());
 }
 window.addEventListener('hashchange',navigate);
 navigate();
@@ -80,7 +80,6 @@ function row(q){
 function list(){
   const query=$('query').value.trim().toLowerCase();
   const view=quotes.filter(q=>[q.text,q.date,shortDate(q),q.time].some(v=>v.toLowerCase().includes(query)));
-  const key=q=>q.date+q.time;
   view.sort((a,b)=>(ascending?1:-1)*key(a).localeCompare(key(b)));
   $('items').replaceChildren(...view.map(row));
   $('count').textContent=String(view.length).padStart(2,'0');
@@ -97,3 +96,77 @@ function active(){
 }
 window.addEventListener('scroll',active,{passive:true});
 list();active();
+
+async function refresh(){
+  $('retry').disabled=true;
+  try{
+    const res=await fetch(api+'/quotes',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+    if(!res.ok)throw Error();
+    const approved=await res.json();
+    const known=new Set(baseQuotes.map(q=>key(q)+q.text.trim()));
+    quotes=baseQuotes.concat(approved.filter(q=>!known.has(key(q)+q.text.trim())));
+    $('offline').hidden=true;
+    list();
+    if(location.hash!=='#archive')navigate();
+    else show(newest());
+    active();
+  }catch{$('offline').hidden=false}
+  finally{$('retry').disabled=false}
+}
+$('retry').onclick=refresh;
+if(online)refresh();
+function now(){
+  return new Date(Date.now()+8*3600000).toISOString().slice(0,16);
+}
+function prepare(){
+  const stamp=now();
+  $('day').max=stamp.slice(0,10);
+  if(!$('day').value)$('day').value=$('day').max;
+  if(!$('clock').value)$('clock').value=stamp.slice(11);
+  $('pitch').hidden=false;
+  $('received').hidden=true;
+  $('invite').textContent='戚少又说啥了？';
+  $('problem').textContent='';
+}
+$('contribute').onclick=()=>{
+  if(!online){
+    window.open('https://zerablog.top/others/html/qishaoshuo.html#submit','_blank','noopener');
+    return;
+  }
+  if(!$('send').disabled)prepare();
+  $('inbox').showModal();
+};
+$('dismiss').onclick=()=>$('inbox').close();
+$('again').onclick=()=>{prepare();$('words').focus()};
+$('words').oninput=()=>$('meter').textContent=$('words').value.length+' / 600';
+$('pitch').onsubmit=async e=>{
+  e.preventDefault();
+  if($('send').disabled)return;
+  const data={text:$('words').value.trim(),date:$('day').value,time:$('clock').value};
+  const problem=$('problem');
+  if(!data.text){problem.textContent='还没写原话呢。';return}
+  if(data.date+'T'+data.time>now()){problem.textContent='发言时间不能晚于现在。';return}
+  if(quotes.some(q=>key(q)===key(data)&&q.text.trim()===data.text)){problem.textContent='这句已经收录啦。';return}
+  const fields=Array.from($('pitch').elements);
+  fields.forEach(el=>el.disabled=true);
+  problem.textContent='正在提交…';
+  try{
+    const res=await fetch(api+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(15000)});
+    const result=await res.json();
+    if(!res.ok||!result.received){problem.textContent=result.error||'未能提交，请稍后重试。';return}
+    $('pitch').reset();
+    $('meter').textContent='0 / 600';
+    $('pitch').hidden=true;
+    $('received').hidden=false;
+    $('invite').textContent='收到，等审核！';
+    $('again').focus();
+  }catch{problem.textContent='未收到确认，请检查网络后重试。重复的稿件只会收一份。'}
+  finally{fields.forEach(el=>el.disabled=false)}
+};
+function openSubmission(){
+  if(!online||location.hash!=='#submit')return;
+  history.replaceState(null,'',location.pathname+location.search);
+  if(!$('inbox').open)$('contribute').click();
+}
+window.addEventListener('hashchange',openSubmission);
+openSubmission();
