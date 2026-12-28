@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const baseQuotes = window.QI_QUOTES;
 let quotes = baseQuotes.slice();
 const api='https://qisays.zerablog.top';
-const online=location.origin==='https://zerablog.top';
+const online=location.origin===api||location.origin==='https://zerablog.top';
 const key=q=>q.date+q.time;
 const newest=()=>quotes.reduce((a,b)=>key(a)>=key(b)?a:b);
 const icon = name => '<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
@@ -46,7 +46,7 @@ $('next').onclick=()=>{
     $('lead').animate([{opacity:.25,translate:'0 8px'},{opacity:1,translate:'0'}],{duration:240});
 };
 async function copy(q, action){
-  const url=new URL(location.href);
+  const url=new URL(online?api+'/':location.href);
   const local=['file:','blob:'].includes(url.protocol)||url.hostname==='127.0.0.1';
   url.hash=q.id;
   const value=action==='copy'?q.text:url.href;
@@ -130,7 +130,7 @@ function prepare(){
 }
 $('contribute').onclick=()=>{
   if(!online){
-    window.open('https://zerablog.top/others/html/qishaoshuo.html#submit','_blank','noopener');
+    window.open(api+'/#submit','_blank','noopener');
     return;
   }
   if(!$('send').disabled)prepare();
