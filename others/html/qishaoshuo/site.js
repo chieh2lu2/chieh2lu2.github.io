@@ -1,11 +1,11 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const baseQuotes = window.QI_QUOTES;
+const baseQuotes = window.QI_QUOTES||[];
 let quotes = baseQuotes.slice();
 const api='https://qisays.zerablog.top';
 const online=location.origin===api||location.origin==='https://zerablog.top';
 const key=q=>q.date+q.time;
-const newest=()=>quotes.reduce((a,b)=>key(a)>=key(b)?a:b);
+const newest=()=>quotes.length?quotes.reduce((a,b)=>key(a)>=key(b)?a:b):null;
 const icon = name => '<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
 let current, ascending=false, notice;
 const shortDate = q => q.date.replaceAll('-', '.');
@@ -14,6 +14,12 @@ const section = $('archive');
 function show(q){
   current=q;
   const title=$('lead');
+  document.querySelector('.actions').style.display=q?'':'none';
+  if(!q){
+    $('when').textContent='戚少说';
+    title.textContent='还没有公开语录';
+    return;
+  }
   const length=Math.max([...q.text].length, q.text.split('\n').length*7-5);
   title.dataset.length=length>65?'extended':length>28?'long':length>14?'medium':'short';
   title.tabIndex=length>65?0:-1;
@@ -105,7 +111,8 @@ async function refresh(){
     const approved=await res.json();
     const known=new Set(baseQuotes.map(q=>key(q)+q.text.trim()));
     quotes=baseQuotes.concat(approved.filter(q=>!known.has(key(q)+q.text.trim())));
-    $('offline').hidden=true;
+    $('offline').hidden=!!window.QI_QUOTES;
+    $('next').innerHTML=quotes.length>1?icon('shuffle')+'再来一句':icon('down')+'翻看语录';
     list();
     if(location.hash!=='#archive')navigate();
     else show(newest());
@@ -113,7 +120,7 @@ async function refresh(){
   }catch{$('offline').hidden=false}
   finally{$('retry').disabled=false}
 }
-$('retry').onclick=refresh;
+$('retry').onclick=()=>window.QI_QUOTES?refresh():location.reload();
 if(online)refresh();
 function now(){
   return new Date(Date.now()+8*3600000).toISOString().slice(0,16);
