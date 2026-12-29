@@ -47,6 +47,15 @@
   </url>
   
   <url>
+    <loc>https://zerablog.top/fonts/subset-manifest.json</loc>
+    
+    <lastmod>2026-12-29</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://zerablog.top/about/index.html</loc>
     
     <lastmod>2026-12-29</lastmod>
@@ -66,15 +75,6 @@
   
   <url>
     <loc>https://zerablog.top/categories/index.html</loc>
-    
-    <lastmod>2026-12-29</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://zerablog.top/fonts/subset-manifest.json</loc>
     
     <lastmod>2026-12-29</lastmod>
     
